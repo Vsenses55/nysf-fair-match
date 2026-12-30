@@ -900,3 +900,22 @@ html, body {
 .howto-close img { width: 100%; height: 100%; display: block; pointer-events: none; }
 .howto-close:hover { transform: scale(1.08); }
 .howto-close:active { transform: scale(0.94); }
+
+/* ---------------- SOUND TOGGLE ---------------- */
+.sound-toggle {
+  position: fixed;
+  right: 12px;
+  bottom: 12px;
+  z-index: 100;
+  width: 40px;
+  height: 40px;
+  padding: 8px;
+  border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.7);
+  background: rgba(27,18,48,0.75);
+  color: #fff;
+  cursor: pointer;
+}
+.sound-toggle svg { width: 100%; height: 100%; display: block; }
+.sound-toggle .cross, .sound-toggle.muted .waves { display: none; }
+.sound-toggle.muted .cross { display: inline; }

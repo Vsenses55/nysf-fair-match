@@ -1,8 +1,8 @@
 /* ==========================================================================
-   SOUND — lightweight Web Audio synth for swap feedback + an ambient
-   fairground music-box loop. Everything here is synthesized (oscillators +
-   gain envelopes) rather than loaded from audio files, so there's nothing
-   to source, license, or fetch.
+   SOUND — plays the sound files in assets/audio/ (effects via playClip,
+   looping background track via startMusic) and owns the mute setting.
+   The Web Audio synth functions below are older stand-ins that the game no
+   longer calls.
    ========================================================================== */
 
 const Sound = (() => {
@@ -96,7 +96,19 @@ const Sound = (() => {
   // One dial for every sourced clip: 0 = silent, 1 = files at their own level.
   // A clip's own `volume` option is applied on top of this.
   const CLIP_MASTER_VOLUME = 0.6;
+  const MUSIC_SRC = "assets/audio/background.mp3";
+  const MUSIC_VOLUME = 0.2; // kept low so effects stay on top
+  const MUTE_KEY = "fairmatch-muted";
+  let music = null;
+  let muted = false;
+  try {
+    muted = localStorage.getItem(MUTE_KEY) === "1";
+  } catch {
+    // Storage can be blocked (private windows); sound just defaults to on.
+  }
+
   function playClip(src, { volume = 1 } = {}) {
+    if (muted) return null;
     let clip = clips[src];
     if (!clip) {
       clip = new Audio(src);
@@ -108,5 +120,50 @@ const Sound = (() => {
     return clip;
   }
 
-  return { resume, playHover, playSuccess, playFail, startAmbient, stopAmbient, playClip };
+  function stopClip(src) {
+    if (clips[src]) clips[src].pause();
+  }
+
+  // Looping background track. Browsers block audio until the player has
+  // interacted with the page, so app.js calls this on every click/key press;
+  // it does nothing if the music is already playing.
+  function startMusic() {
+    if (muted || document.hidden) return;
+    if (!music) {
+      music = new Audio(MUSIC_SRC);
+      music.loop = true;
+      music.volume = MUSIC_VOLUME;
+    }
+    if (music.paused) music.play().catch(() => {});
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (!music) return;
+    if (document.hidden) music.pause();
+    else startMusic();
+  });
+
+  function setMuted(value) {
+    muted = value;
+    try {
+      localStorage.setItem(MUTE_KEY, value ? "1" : "0");
+    } catch {
+      // Not remembered between visits; still applies for this one.
+    }
+    if (muted) {
+      if (music) music.pause();
+      Object.values(clips).forEach((c) => c.pause());
+    } else {
+      startMusic();
+    }
+  }
+
+  function isMuted() {
+    return muted;
+  }
+
+  return {
+    resume, playHover, playSuccess, playFail, startAmbient, stopAmbient,
+    playClip, stopClip, startMusic, setMuted, isMuted,
+  };
 })();

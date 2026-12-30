@@ -16,7 +16,7 @@ and hit the score goal before the moves or timer run out.
 - **Scoring:** a score goal, a move limit and a countdown timer per level. Each level has a bonus "focus" item that scores a multiplier and spawns more often.
 - **Power-ups:** matching 4 or more creates a star tile.
 - **Combo pop-ups:** themed reward graphics for cascades and big matches.
-- **Sound:** click/hover/match/combo clips plus a synthesized ambient music-box loop.
+- **Sound:** looping background music; button, slide, swap, match, reward, time-warning and level/theme-complete effects, with themed variants for Food, Farm and Fun. A speaker button in the corner mutes everything and remembers the choice.
 
 ## Tech
 
@@ -27,7 +27,7 @@ There is no framework, bundler or build step. It's plain static files, so any st
 | Markup and screens | HTML5, one page with show/hide "screens" |
 | Styling and animation | Hand-written CSS: custom properties, Grid/Flexbox, keyframe animations, `clip-path`, CSS gradients and `drop-shadow` for crisp buttons |
 | Game logic | Vanilla JavaScript (ES2020). `js/engine.js` is the DOM-free match-3 engine (match detection, swaps, gravity, refill, shuffle). `js/app.js` handles UI, input, cascades, HUD, timer and the screens |
-| Audio | Web Audio API for the synthesized ambient loop (`js/audio.js`), plus short `.wav` clips |
+| Audio | HTML `<audio>` playback of `.mp3` / `.wav` files (`js/audio.js`); the file for each game event is listed in `SFX` in `js/app.js` |
 | Fonts | Google Fonts: Holtwood One SC, Luckiest Guy, Rowdies |
 | Art | Exported SVG and PNG assets from the design files (Figma, Illustrator, Photoshop) in `assets/img/` |
 | Hosting | GitHub Pages, deployed from `main` |
@@ -45,7 +45,7 @@ index.html          all screens (markup)
 css/styles.css      all styling
 js/assets.js        tile art mapping, board mask, level definitions
 js/engine.js        match-3 engine (no DOM)
-js/audio.js         sound effects + ambient loop
+js/audio.js         sound playback, background music, mute
 js/app.js           UI, input, game flow, carousel, screen switching
 assets/img/         tiles, backgrounds, buttons, logos, HUD art
 assets/audio/       sound clips

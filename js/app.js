@@ -111,6 +111,30 @@ function focusIndicatorBg(focusTile) {
   return `${ASSET_BASE}${FOCUS_INDICATOR_BG[focusTile] || "match_indicator.svg"}`;
 }
 
+// Every sound the game plays, in one place. Theme entries are keyed by
+// level.theme.
+const audioFile = (name) => `assets/audio/${name}`;
+const themed = (prefix) => ({
+  food: audioFile(`${prefix}-food.mp3`),
+  farm: audioFile(`${prefix}-farm.mp3`),
+  fun: audioFile(`${prefix}-fun.mp3`),
+});
+const SFX = {
+  button: audioFile("button-click.mp3"),
+  slide: audioFile("swiper-slide.mp3"),
+  cardHover: audioFile("card_hover.wav"),
+  themeSelect: themed("start-playing-button-click"),
+  loadingDone: audioFile("loading-completed.mp3"),
+  swap: audioFile("board-item-swap.mp3"),
+  wrongMove: audioFile("wrong_move.wav"),
+  match: audioFile("board-item-match.mp3"),
+  reward: themed("match-count-reached"),
+  timeWarning: audioFile("time-limit-warning.mp3"),
+  levelComplete: audioFile("level-completed.mp3"),
+  themeComplete: audioFile("theme-completed.mp3"),
+};
+const TIME_WARNING_AT = 10; // seconds left
+
 const state = {
   levelIndex: 0,
   engine: null,
@@ -197,7 +221,7 @@ function showObjectives(index) {
   objLoaderFill.style.width = "100%";
   objectivesTimer = setTimeout(() => {
     if (screenObjectives.classList.contains("hidden") || state.pendingLevelIndex !== index) return;
-    Sound.playClip("assets/audio/start_playing.wav");
+    Sound.playClip(SFX.loadingDone);
     startLevel(index);
   }, OBJECTIVES_READ_MS);
 }
@@ -242,6 +266,7 @@ function startTimer() {
   state.timerHandle = setInterval(() => {
     state.timeLeft--;
     updateHUD();
+    if (state.timeLeft === TIME_WARNING_AT) Sound.playClip(SFX.timeWarning);
     if (state.timeLeft <= 0) {
       stopTimer();
       endGame(false, "time");
@@ -280,8 +305,16 @@ function endGame(win, reason) {
 
   const next = win ? nextLevelAfter(level) : { index: -1, newTheme: false };
   const hasNext = next.index !== -1;
+
+  Sound.stopClip(SFX.timeWarning);
+  if (win) {
+    // Last level of a theme (next one is a new theme, or there is none) gets
+    // the bigger fanfare.
+    Sound.playClip(!hasNext || next.newTheme ? SFX.themeComplete : SFX.levelComplete);
+  }
   btnContinue.querySelector("span").textContent = win ? (hasNext ? "Continue" : "Back to Menu") : "Back to Menu";
   btnContinue.onclick = () => {
+    Sound.playClip(SFX.button);
     if (!hasNext) return goToMenu();
     // Same theme's next level chains straight into gameplay; a new theme
     // shows its objectives first, same as picking it from Selection would.
@@ -315,7 +348,7 @@ function updateHUD() {
 // startLevel), shown for every reward regardless of the `text` picked by the
 // caller. Per-reward graphics will replace this when they're supplied.
 function showCombo(text) {
-  Sound.playClip("assets/audio/combo_reward.wav");
+  Sound.playClip(SFX.reward[currentLevel().theme]);
   comboPopupEl.querySelector("img").alt = text;
   comboPopupEl.classList.remove("show");
   void comboPopupEl.offsetWidth;
@@ -449,7 +482,7 @@ async function attemptSwap(r1, c1, r2, c2) {
 
   if (groups.length === 0) {
     engine.swap(r1, c1, r2, c2);
-    Sound.playClip("assets/audio/wrong_move.wav");
+    Sound.playClip(SFX.wrongMove);
     renderBoard({ invalid: new Set([`${r1},${c1}`, `${r2},${c2}`]) });
     await wait(320);
     renderBoard();
@@ -457,7 +490,7 @@ async function attemptSwap(r1, c1, r2, c2) {
     return;
   }
 
-  Sound.playClip("assets/audio/match_success.wav");
+  Sound.playClip(SFX.swap);
   state.movesLeft--;
   renderBoard();
   await wait(120);
@@ -496,6 +529,7 @@ async function resolveCascade() {
       if (isFocus) hasFocusMatch = true;
       matchScore += isFocus ? base * level.focusMultiplier : base;
     }
+    Sound.playClip(SFX.match);
     renderBoard({ matched: clearedKeys });
     await wait(280);
 
@@ -534,47 +568,43 @@ async function resolveCascade() {
 const btnContinue = document.getElementById("btn-continue");
 const btnRetry = document.getElementById("btn-retry");
 
-// Sound test: each theme card plays a sourced clip on click, and it's meant
-// to keep playing into the Objectives screen rather than cut off, so
-// nothing in the click handler below stops it on the showObjectives() call.
 const CARD_HOVER_VOLUME = 0.3; // 0 = silent, 1 = full clip volume
-const THEME_SELECT_SOUND = {
-  food: "assets/audio/food_select_test.wav",
-  farm: "assets/audio/farm_select_test.wav",
-  fun: "assets/audio/fun_select_test.wav",
-};
 
 document.querySelectorAll(".theme-card").forEach((card) => {
   // Mouse only: touch fires an emulated pointerenter right before click, which
   // would stack the hover clip on top of the click clip.
   card.addEventListener("pointerenter", (e) => {
-    if (e.pointerType === "mouse") Sound.playClip("assets/audio/card_hover.wav", { volume: CARD_HOVER_VOLUME });
+    if (e.pointerType === "mouse") Sound.playClip(SFX.cardHover, { volume: CARD_HOVER_VOLUME });
   });
   card.addEventListener("click", () => {
-    const clip = THEME_SELECT_SOUND[card.dataset.theme];
+    const clip = SFX.themeSelect[card.dataset.theme];
     if (clip) Sound.playClip(clip);
     const index = firstLevelOfTheme(card.dataset.theme);
     if (index !== -1) showObjectives(index);
   });
 });
-btnRetry.addEventListener("click", () => startLevel(state.levelIndex));
+btnRetry.addEventListener("click", () => {
+  Sound.playClip(SFX.button);
+  startLevel(state.levelIndex);
+});
 
 // Title screen: START PLAYING goes to theme selection; HOW TO PLAY shows the
 // tips screen, whose own START PLAYING button also goes to theme selection.
 document.getElementById("btn-how-to-play").addEventListener("click", () => {
-  Sound.playClip("assets/audio/start_playing.wav");
+  Sound.playClip(SFX.button);
   screenTitle.classList.add("hidden");
   screenHowTo.classList.remove("hidden");
   startHowToCarousel();
 });
 // Close (X): back to the title screen.
 document.getElementById("btn-howto-close").addEventListener("click", () => {
+  Sound.playClip(SFX.button);
   stopHowToCarousel();
   screenHowTo.classList.add("hidden");
   screenTitle.classList.remove("hidden");
 });
 document.getElementById("btn-howto-start").addEventListener("click", () => {
-  Sound.playClip("assets/audio/start_playing.wav");
+  Sound.playClip(SFX.button);
   stopHowToCarousel();
   screenHowTo.classList.add("hidden");
   screenStart.classList.remove("hidden");
@@ -604,6 +634,7 @@ function startHowToCarousel() {
 }
 howToDots.forEach((dot, n) => {
   dot.addEventListener("click", () => {
+    Sound.playClip(SFX.slide);
     showHowToSlide(n);
     startHowToCarouselTimerOnly();
   });
@@ -614,8 +645,26 @@ function startHowToCarouselTimerOnly() {
 }
 
 document.getElementById("btn-title-start").addEventListener("click", () => {
-  Sound.playClip("assets/audio/start_playing.wav");
+  Sound.playClip(SFX.button);
   screenTitle.classList.add("hidden");
   screenStart.classList.remove("hidden");
 });
 
+/* ---------------- MUSIC + MUTE ---------------- */
+
+const btnSound = document.getElementById("btn-sound");
+function syncSoundButton() {
+  const muted = Sound.isMuted();
+  btnSound.classList.toggle("muted", muted);
+  btnSound.setAttribute("aria-pressed", String(muted));
+  btnSound.setAttribute("aria-label", muted ? "Turn sound on" : "Turn sound off");
+}
+btnSound.addEventListener("click", () => {
+  Sound.setMuted(!Sound.isMuted());
+  syncSoundButton();
+});
+syncSoundButton();
+
+["pointerdown", "pointerup", "keydown"].forEach((type) => {
+  document.addEventListener(type, Sound.startMusic);
+});
