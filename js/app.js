@@ -135,6 +135,12 @@ const SFX = {
 };
 const TIME_WARNING_AT = 10; // seconds left
 
+// The reward pop-up (SNACK-TACULAR etc.) and its sound have to be earned:
+// the player's swap lines up COMBO_MIN_RUN or more, or it sets off a chain
+// reaction COMBO_MIN_CHAIN deep. At most one per move.
+const COMBO_MIN_RUN = 4;
+const COMBO_MIN_CHAIN = 4;
+
 const state = {
   levelIndex: 0,
   engine: null,
@@ -189,6 +195,7 @@ let objectivesTimer = null;
 // separate from startLevel() because the objectives screen is just a
 // themed preview; nothing about the engine/board/timer should exist yet.
 function showObjectives(index) {
+  Sound.setMusicScene("menu");
   state.pendingLevelIndex = index;
   const level = LEVELS[index];
 
@@ -227,6 +234,7 @@ function showObjectives(index) {
 }
 
 function startLevel(index) {
+  Sound.setMusicScene("game");
   state.levelIndex = index;
   const level = currentLevel();
 
@@ -282,6 +290,7 @@ function stopTimer() {
 }
 
 function goToMenu() {
+  Sound.setMusicScene("menu");
   stopTimer();
   overlayEnd.classList.add("hidden");
   screenGame.classList.add("hidden");
@@ -509,6 +518,7 @@ async function attemptSwap(r1, c1, r2, c2) {
 async function resolveCascade() {
   const engine = state.engine;
   let cascade = 0;
+  let rewarded = false;
   let groups = engine.findMatches();
 
   const level = currentLevel();
@@ -537,11 +547,11 @@ async function resolveCascade() {
     state.score += matchScore;
     updateHUD();
 
-    if (hasFocusMatch) {
-      const texts = level.focusComboText || level.comboText;
-      showCombo(texts[Math.floor(Math.random() * texts.length)]);
-    } else if (cascade >= 2 || biggestGroup >= 4) {
-      const texts = level.comboText;
+    const earned =
+      (cascade === 1 && biggestGroup >= COMBO_MIN_RUN) || cascade >= COMBO_MIN_CHAIN;
+    if (earned && !rewarded) {
+      rewarded = true;
+      const texts = (hasFocusMatch && level.focusComboText) || level.comboText;
       showCombo(texts[Math.floor(Math.random() * texts.length)]);
     }
 

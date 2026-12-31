@@ -97,7 +97,9 @@ const Sound = (() => {
   // A clip's own `volume` option is applied on top of this.
   const CLIP_MASTER_VOLUME = 0.6;
   const MUSIC_SRC = "assets/audio/background.mp3";
-  const MUSIC_VOLUME = 0.2; // kept low so effects stay on top
+  // Kept low so effects stay on top, and lower again while a level is played.
+  const MUSIC_VOLUME = { menu: 0.2, game: 0.08 };
+  let musicVolume = MUSIC_VOLUME.menu;
   const MUTE_KEY = "fairmatch-muted";
   let music = null;
   let muted = false;
@@ -132,9 +134,15 @@ const Sound = (() => {
     if (!music) {
       music = new Audio(MUSIC_SRC);
       music.loop = true;
-      music.volume = MUSIC_VOLUME;
+      music.volume = musicVolume;
     }
     if (music.paused) music.play().catch(() => {});
+  }
+
+  // scene: "menu" or "game"
+  function setMusicScene(scene) {
+    musicVolume = MUSIC_VOLUME[scene];
+    if (music) music.volume = musicVolume;
   }
 
   document.addEventListener("visibilitychange", () => {
@@ -164,6 +172,6 @@ const Sound = (() => {
 
   return {
     resume, playHover, playSuccess, playFail, startAmbient, stopAmbient,
-    playClip, stopClip, startMusic, setMuted, isMuted,
+    playClip, stopClip, startMusic, setMusicScene, setMuted, isMuted,
   };
 })();
