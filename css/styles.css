@@ -192,9 +192,10 @@ html, body {
   inset: 0;
   background: #5506b7;
 }
-/* 1800px square centered on the spiral's hub (683, 547.42), big enough to
+/* Rotating background spiral (Objectives and How To Play).
+   1800px square centered on the spiral's hub (683, 547.42), big enough to
    cover the frame's corners at every angle. */
-.objectives-spiral {
+.bg-spiral {
   position: absolute;
   left: -217px;
   top: -352.58px;
@@ -205,7 +206,7 @@ html, body {
 /* Counter-clockwise, so the arms appear to flow outward from the middle. */
 @keyframes spiral-spin { to { transform: rotate(-1turn); } }
 @media (prefers-reduced-motion: reduce) {
-  .objectives-spiral { animation: none; }
+  .bg-spiral { animation: none; }
 }
 /* Each theme's "Theme Objectives" header graphic has its own native size
    (Figma component variants aren't all the same dimensions), so the size
@@ -799,7 +800,7 @@ html, body {
   height: var(--design-h);
   position: relative;
   overflow: hidden;
-  background: #4f05b4 url("../assets/img/bkg_howto.jpg") center / cover no-repeat;
+  background: #5506b7; /* same purple as .objectives-bg; .bg-spiral sits on top */
 }
 .howto-title {
   position: absolute;
