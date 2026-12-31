@@ -180,8 +180,11 @@ const BOARD_MASK = [
    the focusTile bonus to still be reachable. focusTile is the tile type
    that's this level's bonus focus — it spawns more often (focusWeight extra
    entries in the engine's weighted pool) and scores extra when matched
-   (focusMultiplier, applied in resolveCascade in app.js). Farm/Fun are not
-   designed out yet; Barnyard Bash is kept as an untouched placeholder. */
+   (focusMultiplier, applied in resolveCascade in app.js).
+
+   Balance: goals were set from simulated play (about 3s per move) so an
+   average player wins roughly 3 in 4 of the first level, down to about half
+   of the hardest. They still need tuning from real playtests. */
 const LEVELS = [
   {
     id: 0,
@@ -191,9 +194,9 @@ const LEVELS = [
     tileTypes: ["icecream", "cottoncandy", "hotdog", "pizza", "corn"],
     specialTile: "star",
     focusTile: "icecream",
-    focusWeight: 1,
+    focusWeight: 0,
     focusMultiplier: 2,
-    targetScore: 1400,
+    targetScore: 1650,
     moves: 22,
     timeSeconds: 90,
     bgClass: "bg-snack",
@@ -208,11 +211,11 @@ const LEVELS = [
     tileTypes: ["icecream", "cottoncandy", "hotdog", "pizza", "corn"],
     specialTile: "star",
     focusTile: "icecream",
-    focusWeight: 2,
+    focusWeight: 1,
     focusMultiplier: 2,
-    targetScore: 1800,
+    targetScore: 1750,
     moves: 22,
-    timeSeconds: 60,
+    timeSeconds: 75,
     bgClass: "bg-snack",
     comboText: ["SCOOP THERE IT IS!", "ICE ICE BABY!", "SWEET RUSH!", "DOUBLE DIP!", "CONE-TASTIC!"],
     focusComboText: ["TRIPLE SCOOP!", "MEGA BONUS!", "SO SWEET!"],
@@ -225,9 +228,9 @@ const LEVELS = [
     tileTypes: ["cow", "pig", "chicken", "goat", "llama"],
     specialTile: "star",
     focusTile: "pig",
-    focusWeight: 2,
+    focusWeight: 0,
     focusMultiplier: 2,
-    targetScore: 650,
+    targetScore: 1800,
     moves: 22,
     timeSeconds: 90,
     bgClass: "bg-farm",
@@ -247,11 +250,11 @@ const LEVELS = [
     tileTypes: ["cow", "pig", "chicken", "goat", "llama"],
     specialTile: "star",
     focusTile: "llama",
-    focusWeight: 2,
+    focusWeight: 1,
     focusMultiplier: 2,
-    targetScore: 850,
+    targetScore: 1850,
     moves: 22,
-    timeSeconds: 60,
+    timeSeconds: 75,
     bgClass: "bg-farm",
     comboText: ["FARM-TASTIC!", "MOO-VELOUS!", "BARNYARD BLAST!", "HAY-MAZING!", "RIBBON WINNER!"],
     focusComboText: ["LLAMA-RAMA!", "DRAMA LLAMA!", "SO FLUFFY!"],
@@ -272,9 +275,9 @@ const LEVELS = [
     tileTypes: ["bear", "fair", "balloons", "horse", "coaster"],
     specialTile: "star",
     focusTile: "horse",
-    focusWeight: 2,
+    focusWeight: 0,
     focusMultiplier: 2,
-    targetScore: 700,
+    targetScore: 1900,
     moves: 22,
     timeSeconds: 90,
     bgClass: "bg-fun",

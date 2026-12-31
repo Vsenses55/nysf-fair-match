@@ -140,6 +140,9 @@ const TIME_WARNING_AT = 10; // seconds left
 // reaction COMBO_MIN_CHAIN deep. At most one per move.
 const COMBO_MIN_RUN = 4;
 const COMBO_MIN_CHAIN = 4;
+// Each link in a chain reaction is worth more than the last, up to this
+// multiple (1x, 2x, 3x, 3x, ...).
+const CHAIN_BONUS_CAP = 3;
 
 const state = {
   levelIndex: 0,
@@ -277,7 +280,8 @@ function startTimer() {
     if (state.timeLeft === TIME_WARNING_AT) Sound.playClip(SFX.timeWarning);
     if (state.timeLeft <= 0) {
       stopTimer();
-      endGame(false, "time");
+      // A move still animating gets to finish; attemptSwap ends the level.
+      if (!state.busy) endGame(false, "time");
     }
   }, 1000);
 }
@@ -496,6 +500,7 @@ async function attemptSwap(r1, c1, r2, c2) {
     await wait(320);
     renderBoard();
     state.busy = false;
+    if (state.timeLeft <= 0) endGame(false, "time");
     return;
   }
 
@@ -510,6 +515,8 @@ async function attemptSwap(r1, c1, r2, c2) {
     endGame(true);
   } else if (state.movesLeft <= 0) {
     endGame(false, "moves");
+  } else if (state.timeLeft <= 0) {
+    endGame(false, "time");
   }
 
   state.busy = false;
@@ -534,7 +541,7 @@ async function resolveCascade() {
       biggestGroup = Math.max(biggestGroup, g.cells.length);
       for (const cell of g.cells) clearedKeys.add(`${cell.r},${cell.c}`);
 
-      const base = g.cells.length * 10 * cascade;
+      const base = g.cells.length * 10 * Math.min(cascade, CHAIN_BONUS_CAP);
       const isFocus = level.focusTile && g.type === level.focusTile;
       if (isFocus) hasFocusMatch = true;
       matchScore += isFocus ? base * level.focusMultiplier : base;

@@ -13,7 +13,7 @@ and hit the score goal before the moves or timer run out.
 - **How To Play:** an auto-cycling three-slide carousel (swap 3, match 4 for a power-up, match 5 for a special power-up). The dots are clickable and the X returns to the title screen.
 - **Themes and levels:** Food (Snack Shack, Snack Rush), Farm (Barnyard Bash, Farm) and Fun (Fun). Fun's second level isn't built yet.
 - **Irregular board:** a ~9x9 grid whose shape comes from a 2D mask (`BOARD_MASK` in `js/assets.js`, `1` = playable cell, `0` = empty), so the board can be any blob shape.
-- **Scoring:** a score goal, a move limit and a countdown timer per level. Each level has a bonus "focus" item that scores a multiplier and spawns more often.
+- **Scoring:** a score goal, a move limit and a countdown timer per level. Each level has a bonus "focus" item that scores a multiplier; on second levels it also spawns more often.
 - **Power-ups:** matching 4 or more creates a star tile.
 - **Combo pop-ups:** themed reward graphics for cascades and big matches.
 - **Sound:** looping background music; button, slide, swap, match, reward, time-warning and level/theme-complete effects, with themed variants for Food, Farm and Fun. A speaker button in the corner mutes everything and remembers the choice.

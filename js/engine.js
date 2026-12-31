@@ -5,6 +5,10 @@
    matching, swapping, gravity, or refill.
    ========================================================================== */
 
+// Chance that a newly dropped tile is kept from completing a match on its own.
+// Higher = fewer free chain reactions = harder levels. 0 = fully random.
+const REFILL_CALM = 0.85;
+
 class Match3Engine {
   // focusTile/focusWeight bias tile spawning toward a level's bonus-focus
   // item (see LEVELS in assets.js) by giving it extra entries in the
@@ -185,13 +189,29 @@ class Match3Engine {
     for (let r = 0; r < this.rows; r++) {
       for (let c = 0; c < this.cols; c++) {
         if (this.isActive(r, c) && this.grid[r][c] === null) {
-          const t = this.randomTile();
+          const calm = Math.random() < REFILL_CALM;
+          let t;
+          let tries = 0;
+          do {
+            t = this.randomTile();
+            tries++;
+          } while (calm && tries < 20 && this._completesRun(r, c, t));
           this.grid[r][c] = t;
           filled.push({ r, c, type: t });
         }
       }
     }
     return filled;
+  }
+
+  // Would a tile of type t at (r, c) line up 3+ with its current neighbors?
+  _completesRun(r, c, t) {
+    const count = (dr, dc) => {
+      let n = 0;
+      while (this.grid[r + dr * (n + 1)]?.[c + dc * (n + 1)] === t) n++;
+      return n;
+    };
+    return count(0, -1) + count(0, 1) >= 2 || count(-1, 0) + count(1, 0) >= 2;
   }
 
   hasAnyMoves() {
