@@ -200,7 +200,7 @@ html, body {
   top: -352.58px;
   width: 1800px;
   height: 1800px;
-  animation: spiral-spin 30s linear infinite; /* seconds per full turn */
+  animation: spiral-spin 12s linear infinite; /* seconds per full turn */
 }
 /* Counter-clockwise, so the arms appear to flow outward from the middle. */
 @keyframes spiral-spin { to { transform: rotate(-1turn); } }
