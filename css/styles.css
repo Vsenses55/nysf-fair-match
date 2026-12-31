@@ -192,11 +192,20 @@ html, body {
   inset: 0;
   background: #5506b7;
 }
+/* 1800px square centered on the spiral's hub (683, 547.42), big enough to
+   cover the frame's corners at every angle. */
 .objectives-spiral {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  left: -217px;
+  top: -352.58px;
+  width: 1800px;
+  height: 1800px;
+  animation: spiral-spin 30s linear infinite; /* seconds per full turn */
+}
+/* Counter-clockwise, so the arms appear to flow outward from the middle. */
+@keyframes spiral-spin { to { transform: rotate(-1turn); } }
+@media (prefers-reduced-motion: reduce) {
+  .objectives-spiral { animation: none; }
 }
 /* Each theme's "Theme Objectives" header graphic has its own native size
    (Figma component variants aren't all the same dimensions), so the size
